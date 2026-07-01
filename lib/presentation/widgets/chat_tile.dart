@@ -13,6 +13,7 @@ class ChatTile extends StatelessWidget {
     required this.onTap,
     this.hasUnread = false,
     this.onLongPress,
+    this.isSelected = false,
   });
 
   final UserModel user;
@@ -21,11 +22,14 @@ class ChatTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool hasUnread;
   final VoidCallback? onLongPress;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: isSelected
+          ? AppColors.primary.withValues(alpha: 0.08)
+          : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,

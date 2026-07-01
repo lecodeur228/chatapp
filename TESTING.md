@@ -57,7 +57,84 @@ flutter build apk --release --target-platform android-arm64
 
 ---
 
-## Build Web (optionnel)
+## Version Web (Next.js)
+
+Une application web **séparée** avec **Next.js + React** partage le même Firebase :
+
+```
+chatapp-web/   ← version web Next.js
+lib/           ← app Flutter mobile
+```
+
+Voir le guide complet : [chatapp-web/README.md](chatapp-web/README.md)
+
+```bash
+cd chatapp-web
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+→ http://localhost:3000
+
+Les comptes mobile et web sont **interconnectés** (même Firestore).
+
+---
+
+## Version Web (Flutter — optionnel)
+
+Firebase Web est déjà configuré dans `lib/firebase_options.dart`.
+
+### Lancer en local (développement)
+
+```bash
+flutter run -d chrome
+# ou
+flutter run -d web-server --web-port=8080
+```
+
+### Build production
+
+```bash
+flutter build web --release
+# ou
+chmod +x scripts/build_web.sh && ./scripts/build_web.sh
+```
+
+Fichiers générés dans `build/web/`.
+
+### Tester le build localement
+
+```bash
+cd build/web && python3 -m http.server 8080
+```
+
+Ouvrir http://localhost:8080
+
+### Publier en ligne (Firebase Hosting)
+
+1. Console Firebase → **Authentication** → **Settings** → **Authorized domains**
+   - Ajouter `localhost` (déjà présent)
+   - Ajouter `chatapp-f668c.web.app` et `chatapp-f668c.firebaseapp.com` après déploiement
+
+2. Déployer :
+
+```bash
+firebase login
+flutter build web --release
+firebase deploy --only hosting
+```
+
+URL publique : **https://chatapp-f668c.web.app**
+
+### Layout web
+
+- **Desktop** (≥ 900px) : liste des conversations à gauche + chat à droite
+- **Mobile web** : même interface que l'app mobile
+
+---
+
+## Build Web (optionnel — ancienne section)
 
 ```bash
 flutter build web --release

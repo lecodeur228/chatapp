@@ -33,6 +33,7 @@ abstract final class AppSpacing {
   static const lg = 24.0;
   static const xl = 32.0;
   static const maxContentWidth = 480.0;
+  static const webAuthMaxWidth = 420.0;
 }
 
 abstract final class AppRadius {

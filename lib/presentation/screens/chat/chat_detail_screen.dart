@@ -13,10 +13,12 @@ class ChatDetailScreen extends StatefulWidget {
     super.key,
     required this.chatId,
     required this.otherUser,
+    this.embedded = false,
   });
 
   final String chatId;
   final UserModel otherUser;
+  final bool embedded;
 
   @override
   State<ChatDetailScreen> createState() => _ChatDetailScreenState();
@@ -108,91 +110,112 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             )
             .toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: ResponsiveBody(
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: _ChatDetailHeader(
-                otherUserName: widget.otherUser.name,
-                isSearching: _isSearching,
-                onBack: () => Navigator.pop(context),
-                onSearchToggle: () {
-                  setState(() {
-                    _isSearching = !_isSearching;
-                    if (!_isSearching) _searchController.clear();
-                  });
-                },
-              ),
+    final content = Column(
+      children: [
+        if (widget.embedded)
+          _ChatDetailHeader(
+            otherUserName: widget.otherUser.name,
+            isSearching: _isSearching,
+            showBackButton: false,
+            onBack: () {},
+            onSearchToggle: () {
+              setState(() {
+                _isSearching = !_isSearching;
+                if (!_isSearching) _searchController.clear();
+              });
+            },
+          )
+        else
+          SafeArea(
+            bottom: false,
+            child: _ChatDetailHeader(
+              otherUserName: widget.otherUser.name,
+              isSearching: _isSearching,
+              showBackButton: true,
+              onBack: () => Navigator.pop(context),
+              onSearchToggle: () {
+                setState(() {
+                  _isSearching = !_isSearching;
+                  if (!_isSearching) _searchController.clear();
+                });
+              },
             ),
-            if (_isSearching)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  controller: _searchController,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher dans la conversation...',
-                    prefixIcon:
-                        Icon(PhosphorIconsRegular.magnifyingGlass, size: 20),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
+          ),
+        if (_isSearching)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _searchController,
+              autofocus: true,
+              decoration: const InputDecoration(
+                hintText: 'Rechercher dans la conversation...',
+                prefixIcon:
+                    Icon(PhosphorIconsRegular.magnifyingGlass, size: 20),
               ),
-            Expanded(
-              child: filteredMessages.isEmpty
-                  ? Center(
-                      child: Text(
-                        searchQuery.isEmpty
-                            ? 'Envoyez le premier message'
-                            : 'Aucun message trouvé',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    )
-                  : ListView.builder(
-                      controller: _scrollController,
-                      reverse: true,
-                      padding: const EdgeInsets.only(bottom: 8),
-                      itemCount: filteredMessages.length +
-                          (chat.isLoadingMessages ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (chat.isLoadingMessages &&
-                            index == filteredMessages.length) {
-                          return const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        Expanded(
+          child: filteredMessages.isEmpty
+              ? Center(
+                  child: Text(
+                    searchQuery.isEmpty
+                        ? 'Envoyez le premier message'
+                        : 'Aucun message trouvé',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                )
+              : ListView.builder(
+                  controller: _scrollController,
+                  reverse: true,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  itemCount: filteredMessages.length +
+                      (chat.isLoadingMessages ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (chat.isLoadingMessages &&
+                        index == filteredMessages.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
 
-                        final message = filteredMessages[index];
-                        final isMe = message.senderId == currentUid;
-                        final sender = _senderFor(message.senderId, myProfile);
+                    final message = filteredMessages[index];
+                    final isMe = message.senderId == currentUid;
+                    final sender = _senderFor(message.senderId, myProfile);
 
-                        final showAvatar = index == filteredMessages.length - 1 ||
+                    final showAvatar =
+                        index == filteredMessages.length - 1 ||
                             filteredMessages[index + 1].senderId !=
                                 message.senderId;
 
-                        return MessageBubble(
-                          message: message,
-                          isMe: isMe,
-                          sender: sender,
-                          showAvatar: showAvatar,
-                          highlightQuery: searchQuery,
-                        );
-                      },
-                    ),
-            ),
-            _MessageInputBar(
-              controller: _messageController,
-              onSend: _sendMessage,
-            ),
-          ],
+                    return MessageBubble(
+                      message: message,
+                      isMe: isMe,
+                      sender: sender,
+                      showAvatar: showAvatar,
+                      highlightQuery: searchQuery,
+                    );
+                  },
+                ),
         ),
-      ),
+        _MessageInputBar(
+          controller: _messageController,
+          onSend: _sendMessage,
+        ),
+      ],
+    );
+
+    if (widget.embedded) {
+      return ColoredBox(
+        color: AppColors.background,
+        child: content,
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: ResponsiveBody(child: content),
     );
   }
 }
@@ -201,25 +224,30 @@ class _ChatDetailHeader extends StatelessWidget {
   const _ChatDetailHeader({
     required this.otherUserName,
     required this.isSearching,
+    required this.showBackButton,
     required this.onBack,
     required this.onSearchToggle,
   });
 
   final String otherUserName;
   final bool isSearching;
+  final bool showBackButton;
   final VoidCallback onBack;
   final VoidCallback onSearchToggle;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
       child: Row(
         children: [
-          IconButton(
-            onPressed: onBack,
-            icon: Icon(PhosphorIconsRegular.caretLeft, size: 24),
-          ),
+          if (showBackButton)
+            IconButton(
+              onPressed: onBack,
+              icon: Icon(PhosphorIconsRegular.caretLeft, size: 24),
+            )
+          else
+            const SizedBox(width: 8),
           Expanded(
             child: Text(
               otherUserName,
