@@ -1,0 +1,45 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "chatapp-f668c",
+          "appId": "1:1055526224826:android:304cc5034fc0a03b161383",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "chatapp-f668c",
+          "appId": "1:1055526224826:ios:ea6b62a2b9e401fc161383",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "chatapp-f668c",
+          "appId": "1:1055526224826:ios:ea6b62a2b9e401fc161383",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "chatapp-f668c",
+          "configurations": {
+            "android": "1:1055526224826:android:304cc5034fc0a03b161383",
+            "ios": "1:1055526224826:ios:ea6b62a2b9e401fc161383",
+            "macos": "1:1055526224826:ios:ea6b62a2b9e401fc161383",
+            "web": "1:1055526224826:web:3dca49b700575cf6161383",
+            "windows": "1:1055526224826:web:07b6ad7805354254161383"
+          }
+        }
+      }
+    }
+  }
+}
